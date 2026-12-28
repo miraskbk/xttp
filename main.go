@@ -17,28 +17,32 @@ func main() {
 	defer listener.Close()
 	fmt.Println("waiting...")
 
-	connection, err := listener.Accept()
+	for {
 
-	if err != nil {
-		fmt.Println("could not accept:", err)
-		return
+		connection, err := listener.Accept()
+
+		if err != nil {
+			fmt.Println("could not accept:", err)
+			return
+		}
+		fmt.Println("someone connected")
+
+		buffer := make([]byte, 4096)
+
+		n, err := connection.Read(buffer)
+		if err != nil {
+			fmt.Println("could not read: ", err)
+			return
+		}
+
+		response := "HTTP/1.1 200 OK\r\nContent-length: 5\r\n\r\nHello"
+
+		_, err = connection.Write([]byte(response))
+		if err != nil {
+			fmt.Println("could not write: ", err)
+		}
+		fmt.Println(string(buffer[:n]))
+
+		connection.Close()
 	}
-	defer connection.Close()
-	fmt.Println("someone connected")
-
-	buffer := make([]byte, 4096)
-
-	n, err := connection.Read(buffer)
-	if err != nil {
-		fmt.Println("could not read: ", err)
-		return
-	}
-
-	response := "HTTP/1.1 200 OK\r\nContent-length: 5\r\n\r\nHello"
-
-	_, err = connection.Write([]byte(response))
-	if err != nil {
-		fmt.Println("could not write: ", err)
-	}
-	fmt.Println(string(buffer[:n]))
 }
