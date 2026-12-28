@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net"
+	"strings"
 )
 
 func main() {
@@ -36,13 +37,21 @@ func main() {
 			continue
 		}
 
+		request := string(buffer[:n])
+		parts := strings.Fields(request)
+
+		if len(parts) < 3 {
+			fmt.Println("too few arguments: ", request)
+			continue
+		}
+
+		fmt.Println(parts[1])
 		response := "HTTP/1.1 200 OK\r\nContent-length: 5\r\n\r\nHello"
 
 		_, err = connection.Write([]byte(response))
 		if err != nil {
 			fmt.Println("could not write: ", err)
 		}
-		fmt.Println(string(buffer[:n]))
 
 		connection.Close()
 	}
