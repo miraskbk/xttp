@@ -32,7 +32,8 @@ func main() {
 		n, err := connection.Read(buffer)
 		if err != nil {
 			fmt.Println("could not read: ", err)
-			return
+			connection.Close()
+			continue
 		}
 
 		response := "HTTP/1.1 200 OK\r\nContent-length: 5\r\n\r\nHello"
