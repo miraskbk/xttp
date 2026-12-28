@@ -64,7 +64,7 @@ func main() {
 			return
 		}
 		fmt.Println("someone connected")
-		handle(connection)
+		go handle(connection)
 
 	}
 }
