@@ -54,7 +54,7 @@ func handle(connection net.Conn) {
 
 	fmt.Println(status)
 
-	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\n\r\n%s", status, len(text), text)
+	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\nConnection: Close\r\n\r\n%s", status, len(text), text)
 
 	_, err = connection.Write([]byte(response))
 	if err != nil {
