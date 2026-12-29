@@ -27,14 +27,25 @@ func handle(connection net.Conn) {
 	fmt.Println(parts[1])
 
 	text := "hello"
+	status := "200 OK"
 
-	if parts[1] == "/cats" {
+	switch parts[1] {
+	case "/":
+		status = "200 OK"
+		text = "hello"
+	case "/cats":
+		status = "200 OK"
 		text = "meow"
+
+	default:
+		status = "404 Not Found"
+		text = "not found"
 	}
 
+	fmt.Println(status)
 	fmt.Println(text)
 
-	response := fmt.Sprintf("HTTP/1.1 200 OK\r\nContent-length: %d\r\n\r\n%s", len(text), text)
+	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\n\r\n%s", status, len(text), text)
 
 	_, err = connection.Write([]byte(response))
 	if err != nil {
