@@ -25,6 +25,11 @@ func handle(connection net.Conn) {
 		return
 	}
 
+	if strings.Contains(parts[1], "..") {
+		fmt.Println("blocked: ", parts[1])
+		return
+	}
+
 	fmt.Println(parts[1])
 
 	filename := "public" + parts[1]
@@ -32,12 +37,6 @@ func handle(connection net.Conn) {
 	if parts[1] == "/" {
 		filename = "public/index.html"
 	}
-
-
-
-
-
-
 
 	data, err := os.ReadFile(filename)
 
