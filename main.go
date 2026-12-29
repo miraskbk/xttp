@@ -5,11 +5,14 @@ import (
 	"net"
 	"os"
 	"strings"
+	"time"
 )
 
 func handle(connection net.Conn) {
 	defer connection.Close()
 	buffer := make([]byte, 4096)
+
+	connection.SetReadDeadline(time.Now().Add(5 * time.Second))
 
 	n, err := connection.Read(buffer)
 	if err != nil {
