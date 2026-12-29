@@ -12,53 +12,56 @@ func handle(connection net.Conn) {
 	defer connection.Close()
 	buffer := make([]byte, 4096)
 
-	connection.SetReadDeadline(time.Now().Add(5 * time.Second))
+	for {
+		connection.SetReadDeadline(time.Now().Add(5 * time.Second))
 
-	n, err := connection.Read(buffer)
-	if err != nil {
-		fmt.Println("could not read: ", err)
-		return
-	}
+		n, err := connection.Read(buffer)
+		if err != nil {
+			fmt.Println("could not read: ", err)
+			return
+		}
 
-	request := string(buffer[:n])
-	parts := strings.Fields(request)
+		request := string(buffer[:n])
+		parts := strings.Fields(request)
 
-	if len(parts) < 3 {
-		fmt.Println("too few arguments: ", request)
-		return
-	}
+		if len(parts) < 3 {
+			fmt.Println("too few arguments: ", request)
+			return
+		}
 
-	if strings.Contains(parts[1], "..") {
-		fmt.Println("blocked: ", parts[1])
-		return
-	}
+		if strings.Contains(parts[1], "..") {
+			fmt.Println("blocked: ", parts[1])
+			return
+		}
 
-	fmt.Println(parts[1])
+		fmt.Println(parts[1])
 
-	filename := "public" + parts[1]
+		filename := "public" + parts[1]
 
-	if parts[1] == "/" {
-		filename = "public/index.html"
-	}
+		if parts[1] == "/" {
+			filename = "public/index.html"
+		}
 
-	data, err := os.ReadFile(filename)
+		data, err := os.ReadFile(filename)
 
-	text := string(data)
-	status := "200 OK"
+		text := string(data)
+		status := "200 OK"
 
-	if err != nil {
-		fmt.Println("could not read file: ", err)
-		status = "404 Not Found"
-		text = "not found"
-	}
+		if err != nil {
+			fmt.Println("could not read file: ", err)
+			status = "404 Not Found"
+			text = "not found"
+		}
 
-	fmt.Println(status)
+		fmt.Println(status)
 
-	response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\nConnection: Close\r\n\r\n%s", status, len(text), text)
+		response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\n\r\n%s", status, len(text), text)
 
-	_, err = connection.Write([]byte(response))
-	if err != nil {
-		fmt.Println("could not write: ", err)
+		_, err = connection.Write([]byte(response))
+		if err != nil {
+			fmt.Println("could not write: ", err)
+		}
+
 	}
 
 }
