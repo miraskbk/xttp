@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 )
@@ -59,19 +60,32 @@ func handle(connection net.Conn) {
 		text := string(data)
 		status := "200 OK"
 
+		contentType := "text/plain; charset=utf-8"
+
+		switch filepath.Ext(filename) {
+		case ".html":
+			contentType = "text/html; charset=utf-8"
+		case ".css":
+			contentType = "text/css; charset=utf-8"
+		case ".png":
+			contentType = "image/png"
+		}
+
 		if err != nil {
 			fmt.Println("could not read file: ", err)
 			status = "404 Not Found"
 			text = "not found"
+			contentType = "text/plain; charset=utf-8"
 		}
 
 		fmt.Println(status)
 
-		response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-length: %d\r\n\r\n%s", status, len(text), text)
+		response := fmt.Sprintf("HTTP/1.1 %s\r\nContent-Type: %s\r\nContent-length: %d\r\n\r\n%s", status, contentType, len(text), text)
 
 		_, err = connection.Write([]byte(response))
 		if err != nil {
 			fmt.Println("could not write: ", err)
+			return
 		}
 
 	}
