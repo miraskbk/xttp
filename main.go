@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
 	"net"
 	"os"
@@ -10,28 +11,39 @@ import (
 
 func handle(connection net.Conn) {
 	defer connection.Close()
-	buffer := make([]byte, 4096)
+	reader := bufio.NewReader(connection)
 
 	for {
 		connection.SetReadDeadline(time.Now().Add(5 * time.Second))
 
-		n, err := connection.Read(buffer)
+		line, err := reader.ReadString('\n')
 		if err != nil {
 			fmt.Println("could not read: ", err)
 			return
 		}
 
-		request := string(buffer[:n])
-		parts := strings.Fields(request)
+		parts := strings.Fields(line)
 
 		if len(parts) < 3 {
-			fmt.Println("too few arguments: ", request)
+			fmt.Println("too few arguments: ", line)
 			return
 		}
 
 		if strings.Contains(parts[1], "..") {
 			fmt.Println("blocked: ", parts[1])
 			return
+		}
+
+		for {
+			header, err := reader.ReadString('\n')
+			if err != nil {
+				return
+			}
+
+			if header == "\r\n" {
+				break
+			}
+
 		}
 
 		fmt.Println(parts[1])
